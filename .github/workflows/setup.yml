@@ -12,12 +12,13 @@ jobs:
       - name: Generate project files
         run: |
           if [ ! -d "backend" ]; then
+            python3 -c 'p="create_website.py"; s=open(p).read().rsplit("if __name__", 1)[0]; open(p,"w").write(s + "\nif __name__ == \"__main__\":\n    main()\n")'
             python3 create_website.py
             cp -r smart-study-2-app/. .
             rm -rf smart-study-2-app
             git config user.name "SmartStudyBot"
             git config user.email "bot@users.noreply.github.com"
-            git add backend frontend
+            git add backend frontend create_website.py
             git commit -m "Generate SMART STUDY 2 backend and frontend"
             git push
           fi
