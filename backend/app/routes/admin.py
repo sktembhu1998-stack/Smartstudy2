@@ -207,6 +207,7 @@ def upload_note(admin):
     resource_type = request.form.get("resource_type", "notes")
     language = request.form.get("language", "en")
     content_text = request.form.get("content_text", "")
+    video_url = (request.form.get("video_url") or "").strip() or None
     file_obj = request.files.get("file")
 
     if not chapter_id or not title:
@@ -225,6 +226,7 @@ def upload_note(admin):
         content_text=content_text,
         file_path=file_path,
         file_mime=file_mime,
+        video_url=video_url,
     )
     db.session.add(note)
     db.session.commit()

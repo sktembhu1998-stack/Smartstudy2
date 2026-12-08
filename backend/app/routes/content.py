@@ -115,6 +115,7 @@ def chapter_materials(user, chapter_id):
                 "has_file": bool(n.file_path),
                 "file_url": f"/api/content/files/{n.file_path}" if n.file_path else None,
                 "file_mime": n.file_mime,
+                "video_url": n.video_url,
             }
             for n in notes
         ],
