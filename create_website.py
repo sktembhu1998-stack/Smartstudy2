@@ -4358,10 +4358,6 @@ def main():
     print("SMART STUDY 2 generated successfully in:", BASE_DIR.resolve())
 
 
+
 if __name__ == "__main__":
     main()
-
-Save Karne ke Baad:
-
-Jab Commit changes ho jaye, toh ek screenshot bhej dein — phir hum next step
-(sirf 1 click mein saare folders GitHub mein generate karne ka) karenge!
