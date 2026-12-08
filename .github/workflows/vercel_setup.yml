@@ -1,0 +1,22 @@
+name: Prepare Vercel Config
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  vercel-cfg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ ! -f "frontend/vercel.json" ]; then
+            python3 -c 'import json; open("frontend/vercel.json","w").write(json.dumps({"rewrites":[{"source":"/api/(.*)","destination":"https://smartstudy2.onrender.com/api/$1"},{"source":"/(.*)","destination":"/index.html"}]}, indent=2))'
+            python3 -c 'p="frontend/src/api/client.ts"; s=open(p).read().replace("rawBase !== undefined ? rawBase : \"http://localhost:5000\"", "rawBase || \"\""); open(p,"w").write(s)'
+            python3 -c 'p="backend/app/config.py"; s=open(p).read().replace("WTF_CSRF_TIME_LIMIT = 3600", "WTF_CSRF_TIME_LIMIT = 3600\n    WTF_CSRF_SSL_STRICT = False"); open(p,"w").write(s)'
+            git config user.name "SmartStudyBot"
+            git config user.email "bot@users.noreply.github.com"
+            git add frontend/vercel.json frontend/src/api/client.ts backend/app/config.py
+            git commit -m "Configure Vercel API proxy and SPA routing"
+            git push
+          fi
