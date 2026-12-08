@@ -19,6 +19,7 @@ class Config:
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
 
     WTF_CSRF_TIME_LIMIT = 3600
+    WTF_CSRF_SSL_STRICT = False
     WTF_CSRF_HEADERS = ["X-CSRFToken", "X-CSRF-Token"]
     FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 

@@ -1,5 +1,5 @@
 const rawBase = import.meta.env.VITE_API_BASE_URL;
-const API_BASE = rawBase !== undefined ? rawBase : "http://localhost:5000";
+const API_BASE = rawBase || "";
 
 let cachedCsrfToken: string | null = null;
 
