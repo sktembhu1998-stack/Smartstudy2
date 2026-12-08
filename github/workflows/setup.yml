@@ -1,0 +1,23 @@
+name: Setup Smart Study 2
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate project files
+        run: |
+          if [ ! -d "backend" ]; then
+            python3 create_website.py
+            cp -r smart-study-2-app/. .
+            rm -rf smart-study-2-app
+            git config user.name "SmartStudyBot"
+            git config user.email "bot@users.noreply.github.com"
+            git add backend frontend
+            git commit -m "Generate SMART STUDY 2 backend and frontend"
+            git push
+          fi
