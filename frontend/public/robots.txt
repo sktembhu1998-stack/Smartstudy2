@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://smartstudy2-roan.vercel.app/sitemap.xml
