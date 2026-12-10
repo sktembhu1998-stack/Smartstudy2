@@ -208,11 +208,21 @@ def upload_note(admin):
     language = request.form.get("language", "en")
     content_text = request.form.get("content_text", "")
     video_url = (request.form.get("video_url") or "").strip() or None
+    pdf_url = (request.form.get("pdf_url") or "").strip() or None
+    video_position = (request.form.get("video_position") or "top").strip()
+    if video_position not in ("top", "bottom"):
+        video_position = "top"
     file_obj = request.files.get("file")
 
     if not chapter_id or not title:
         return jsonify({"error": "chapter_id and title are required."}), 400
 
+    file_data = None
+    if file_obj and file_obj.filename:
+        raw_bytes = file_obj.read()
+        if len(raw_bytes) <= 8 * 1024 * 1024:
+            file_data = raw_bytes
+        file_obj.seek(0)
     try:
         file_path, file_mime = save_uploaded_file(file_obj)
     except ValueError as err:
@@ -227,6 +237,9 @@ def upload_note(admin):
         file_path=file_path,
         file_mime=file_mime,
         video_url=video_url,
+        pdf_url=pdf_url,
+        video_position=video_position,
+        file_data=file_data,
     )
     db.session.add(note)
     db.session.commit()

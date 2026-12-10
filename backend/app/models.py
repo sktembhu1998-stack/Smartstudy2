@@ -112,6 +112,9 @@ class Note(db.Model):
     file_path = db.Column(db.String(300), nullable=True)
     file_mime = db.Column(db.String(100), nullable=True)
     video_url = db.Column(db.String(500), nullable=True)
+    pdf_url = db.Column(db.String(500), nullable=True)
+    video_position = db.Column(db.String(20), nullable=False, default="top")
+    file_data = db.Column(db.LargeBinary, nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
 
     chapter = db.relationship("Chapter", back_populates="notes")

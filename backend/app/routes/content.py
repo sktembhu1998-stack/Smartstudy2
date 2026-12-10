@@ -1,5 +1,6 @@
 import os
-from flask import Blueprint, jsonify, request, send_from_directory, current_app
+import io
+from flask import Blueprint, jsonify, request, send_from_directory, send_file, current_app
 from app.models import Board, SchoolClass, Subject, Chapter, Note, Question, Test
 from app.security import active_access_required
 
@@ -112,10 +113,12 @@ def chapter_materials(user, chapter_id):
                 "resource_type": n.resource_type,
                 "language": n.language,
                 "content_text": n.content_text,
-                "has_file": bool(n.file_path),
+                "has_file": bool(n.file_path or n.file_data),
                 "file_url": f"/api/content/files/{n.file_path}" if n.file_path else None,
                 "file_mime": n.file_mime,
                 "video_url": n.video_url,
+                "pdf_url": n.pdf_url,
+                "video_position": n.video_position or "top",
             }
             for n in notes
         ],
@@ -152,4 +155,11 @@ def chapter_materials(user, chapter_id):
 @active_access_required
 def serve_material_file(user, filename):
     safe_name = os.path.basename(filename)
-    return send_from_directory(current_app.config["UPLOAD_FOLDER"], safe_name)
+    disk_path = os.path.join(current_app.config["UPLOAD_FOLDER"], safe_name)
+    if os.path.exists(disk_path):
+        return send_from_directory(current_app.config["UPLOAD_FOLDER"], safe_name)
+    from app.models import Note
+    note = Note.query.filter_by(file_path=safe_name).first_or_404()
+    if not note.file_data:
+        return jsonify({"error": "File not found"}), 404
+    return send_file(io.BytesIO(note.file_data), mimetype=note.file_mime or "application/pdf")

@@ -21,8 +21,8 @@ export const AdminDashboardPage: React.FC = () => {
   const [newSubject, setNewSubject] = useState({ class_id: "", name: "", slug: "", section_category: "" });
   const [newChapter, setNewChapter] = useState({ subject_id: "", chapter_number: "1", title: "", summary: "" });
   const [editChapter, setEditChapter] = useState({ id: "", title: "", chapter_number: "1", summary: "" });
-  const [newNote, setNewNote] = useState<{ chapter_id: string; title: string; resource_type: string; language: string; content_text: string; video_url: string; file: File | null }>({
-    chapter_id: "", title: "", resource_type: "notes", language: "en", content_text: "", video_url: "", file: null,
+  const [newNote, setNewNote] = useState<{ chapter_id: string; title: string; resource_type: string; language: string; content_text: string; video_url: string; pdf_url: string; video_position: string; file: File | null }>({
+    chapter_id: "", title: "", resource_type: "book", language: "en", content_text: "", video_url: "", pdf_url: "", video_position: "top", file: null,
   });
   const [newTest, setNewTest] = useState({ subject_id: "", chapter_id: "", title: "", test_type: "chapter_test", duration_minutes: "20" });
   const [newQ, setNewQ] = useState({ test_id: "", chapter_id: "", question_text_en: "", question_text_hi: "", option_a: "", option_b: "", option_c: "", option_d: "", correct_option: "A", explanation: "" });
@@ -99,6 +99,8 @@ export const AdminDashboardPage: React.FC = () => {
     fd.append("language", newNote.language);
     fd.append("content_text", newNote.content_text);
     if (newNote.video_url) fd.append("video_url", newNote.video_url);
+    if (newNote.pdf_url) fd.append("pdf_url", newNote.pdf_url);
+    fd.append("video_position", newNote.video_position);
     if (newNote.file) fd.append("file", newNote.file);
     await apiRequest("/api/admin/notes", { method: "POST", body: fd });
     notify("Note / PDF uploaded!");
@@ -257,6 +259,7 @@ export const AdminDashboardPage: React.FC = () => {
           <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Resource Title" required onChange={(e) => setNewNote({ ...newNote, title: e.target.value })} />
           <div className="grid grid-cols-2 gap-3">
             <select className="rounded-lg border px-3 py-2 text-sm" value={newNote.resource_type} onChange={(e) => setNewNote({ ...newNote, resource_type: e.target.value })}>
+              <option value="book">Digital Book (PDF / Images Reader)</option>
               <option value="notes">Chapter Notes</option>
               <option value="video">Chapter Video Lecture</option>
               <option value="important_questions">Important Questions</option>
@@ -270,7 +273,13 @@ export const AdminDashboardPage: React.FC = () => {
             </select>
           </div>
           <textarea rows={4} className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Note text content" onChange={(e) => setNewNote({ ...newNote, content_text: e.target.value })} />
-          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Video URL (YouTube link ya MP4 URL - Optional)" value={newNote.video_url} onChange={(e) => setNewNote({ ...newNote, video_url: e.target.value })} />
+          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="YouTube Video Link (Optional)" value={newNote.video_url} onChange={(e) => setNewNote({ ...newNote, video_url: e.target.value })} />
+          <select className="w-full rounded-lg border px-3 py-2 text-sm" value={newNote.video_position} onChange={(e) => setNewNote({ ...newNote, video_position: e.target.value })}>
+            <option value="top">Video Jagah: Chapter ke Upar (Top)</option>
+            <option value="bottom">Video Jagah: Chapter ke Niche (Bottom)</option>
+          </select>
+          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Google Drive PDF Book Link (Optional - Badi Books ke liye)" value={newNote.pdf_url} onChange={(e) => setNewNote({ ...newNote, pdf_url: e.target.value })} />
+          <p className="text-xs text-slate-500">8 MB tak ki PDF upload karne par apne aap Page-by-Page Digital Book ban jayegi (permanent save). Badi PDF books ke liye Google Drive link daalein.</p>
           <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.webm" onChange={(e) => setNewNote({ ...newNote, file: e.target.files?.[0] || null })} />
           <button className="w-full rounded-xl bg-purple-600 py-2.5 text-sm font-bold text-white">Upload Note / File</button>
         </form>
